@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Card Picker" />
+  <link rel="icon" type="image/jpeg" href="./apple-touch-icon.jpg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.jpg" />
+  <title>Card Picker</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card-bg: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #1d4ed8;
+      --danger-bg: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.7rem;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      flex: 1 1 320px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .toggle-btn {
+      padding: 12px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-graphic {
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .card-graphic svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .card-badge {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .card-badge.platinum {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .card-badge.green {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .card-badge.pink {
+      background: #fdf2f8;
+      color: #9d174d;
+    }
+
+    .card-badge.verizon {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .card-badge.costco {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .card-badge.amazon {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .card-badge.warning {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .result-title {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+    }
+
+    .result-reason {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 520px;
+    }
+
+    .exceptions-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .exceptions-label {
+      color: var(--danger-bg);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-right: 2px;
+    }
+
+    .exception-pill {
+      padding: 6px 12px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 0;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .exception-pill:hover {
+      background: var(--danger-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Raining credit cards intro */
+    .card-rain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    .card-rain.fade-out {
+      opacity: 0;
+    }
+
+    .falling-card {
+      position: absolute;
+      top: -90px;
+      width: 96px;
+      height: 60px;
+      border-radius: 8px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: flex-end;
+      padding: 7px 9px;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      animation: rain-fall var(--dur, 1.35s) cubic-bezier(0.25, 0.8, 0.45, 1) var(--delay, 0s) forwards;
+    }
+
+    .falling-card.platinum { background: linear-gradient(135deg, #cbd5e1, #64748b); color: #0f172a; }
+    .falling-card.sapphire { background: linear-gradient(135deg, #1d4ed8, #0f2b5b); }
+    .falling-card.green { background: linear-gradient(135deg, #15803d, #052e16); }
+    .falling-card.amex-green { background: linear-gradient(135deg, #10b981, #065f46); }
+    .falling-card.pink { background: linear-gradient(135deg, #ec4899, #9d174d); }
+    .falling-card.verizon { background: linear-gradient(135deg, #dc2626, #18181b); }
+    .falling-card.costco { background: linear-gradient(135deg, #64748b, #1e293b); }
+    .falling-card.amazon { background: linear-gradient(135deg, #1e3a5f, #0f172a); }
+
+    @keyframes rain-fall {
+      0% {
+        transform: translate3d(0, -90px, 0) rotate(var(--rot-start, -18deg));
+        opacity: 0;
+      }
+      12% { opacity: 0.96; }
+      85% { opacity: 0.96; }
+      100% {
+        transform: translate3d(var(--drift, 24px), calc(100vh + 120px), 0) rotate(var(--rot-end, 22deg));
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-rain { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cardRain" class="card-rain" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="header-row">
+      <h1>Which Card Should I Use?</h1>
+    </div>
+    <p class="subtitle">Search a purchase or category.</p>
+
+    <div class="controls">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="text"
+        placeholder="Try: Resy, Uber Eats, DoorDash, Lululemon, NYT, Burberry..."
+        autocomplete="off"
+      />
+      <div class="toggle-group" role="group" aria-label="Location">
+        <button id="usBtn" type="button" class="toggle-btn active" onclick="setRegion('US')">US</button>
+        <button id="abroadBtn" type="button" class="toggle-btn" onclick="setRegion('ABROAD')">✈️ Abroad</button>
+      </div>
+    </div>
+
+    <div id="resultCard" class="result-card">
+      <div id="cardGraphic" class="card-graphic" style="display: none;"></div>
+      <div id="cardBadge" class="card-badge">Ready</div>
+      <h2 id="resultTitle" class="result-title">Type a merchant or category</h2>
+      <p id="resultReason" class="result-reason">US mode active: start typing to check which card to use.</p>
+      <div id="exceptionsRow" class="exceptions-row" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentRegion = "US";
+    let lastSearchedQuery = "";
+    let rainTimer = null;
+    let fadeTimer = null;
+    let clearInputTimer = null;
+
+    // Custom SVG card images
+    const CARD_SVGS = {
+      amexPlatinum: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="platGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f1f5f9"/>
+              <stop offset="35%" stop-color="#cbd5e1"/>
+              <stop offset="70%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#platGrad)"/>
+          <rect x="12" y="12" width="316" height="190" rx="10" fill="none" stroke="rgba(15,23,42,0.35)" stroke-width="2"/>
+          <text x="26" y="44" fill="#0f172a" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">AMERICAN EXPRESS</text>
+          <text x="314" y="44" fill="#0f172a" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" text-anchor="end">DEFAULT</text>
+          <rect x="26" y="82" width="46" height="34" rx="6" fill="#d1d5db" opacity="0.95"/>
+          <path d="M26 94 H72 M26 104 H72 M49 82 V116" stroke="#64748b" stroke-width="1.2"/>
+          <text x="26" y="162" fill="#0f172a" font-family="-apple-system,sans-serif" font-size="27" font-weight="700">Amex Platinum</text>
+          <text x="26" y="186" fill="#334155" font-family="-apple-system,sans-serif" font-size="10">Default • Resy • Amex Hotels • AA Seats • Uber Eats • Lululemon • NYT</text>
+        </svg>`,
+      sapphire: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f2b5b"/>
+              <stop offset="55%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#0a1938"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#sapGrad)"/>
+          <circle cx="290" cy="40" r="95" fill="rgba(255,255,255,0.06)"/>
+          <text x="24" y="42" fill="#93c5fd" font-family="-apple-system,sans-serif" font-size="13" font-weight="600" letter-spacing="2">CHASE</text>
+          <text x="316" y="42" fill="#e0f2fe" font-family="-apple-system,sans-serif" font-size="15" font-weight="700" text-anchor="end">3 pts</text>
+          <rect x="24" y="80" width="46" height="34" rx="6" fill="#d4af37" opacity="0.9"/>
+          <path d="M24 92 H70 M24 102 H70 M47 80 V114" stroke="#9e7b1b" stroke-width="1.2"/>
+          <text x="24" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="28" font-weight="700" letter-spacing="0.5">Sapphire</text>
+          <text x="24" y="186" fill="#bfdbfe" font-family="-apple-system,sans-serif" font-size="11">Dining • Coffee • Delivery • Lyft • Flights/Hotels • StubHub</text>
+        </svg>`,
+      greenVisa: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14532d"/>
+              <stop offset="55%" stop-color="#15803d"/>
+              <stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#gvGrad)"/>
+          <circle cx="290" cy="180" r="105" fill="rgba(255,255,255,0.06)"/>
+          <text x="24" y="42" fill="#86efac" font-family="-apple-system,sans-serif" font-size="13" font-weight="600" letter-spacing="2">VISA</text>
+          <text x="316" y="42" fill="#dcfce7" font-family="-apple-system,sans-serif" font-size="15" font-weight="700" text-anchor="end">2%</text>
+          <rect x="24" y="80" width="46" height="34" rx="6" fill="#e5e7eb" opacity="0.9"/>
+          <path d="M24 92 H70 M24 102 H70 M47 80 V114" stroke="#9ca3af" stroke-width="1.2"/>
+          <text x="24" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="27" font-weight="700">Green Visa</text>
+          <text x="24" y="186" fill="#bbf7d0" font-family="-apple-system,sans-serif" font-size="12">2% Default (Currently using Amex Platinum)</text>
+        </svg>`,
+      amexGreen: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="agGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#065f46"/>
+              <stop offset="50%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#agGrad)"/>
+          <rect x="12" y="12" width="316" height="190" rx="10" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+          <text x="26" y="44" fill="#ecfdf5" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">AMERICAN EXPRESS</text>
+          <text x="314" y="44" fill="#ecfdf5" font-family="-apple-system,sans-serif" font-size="15" font-weight="700" text-anchor="end">3%</text>
+          <rect x="26" y="82" width="46" height="34" rx="6" fill="#fef3c7" opacity="0.9"/>
+          <path d="M26 94 H72 M26 104 H72 M49 82 V116" stroke="#b45309" stroke-width="1.2"/>
+          <text x="26" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="27" font-weight="700">Amex Green</text>
+          <text x="26" y="186" fill="#d1fae5" font-family="-apple-system,sans-serif" font-size="11">Travel • Viator • Expedia • Burberry US • Foreign Rail • Taxis</text>
+        </svg>`,
+      pink: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9d174d"/>
+              <stop offset="55%" stop-color="#ec4899"/>
+              <stop offset="100%" stop-color="#831843"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#pkGrad)"/>
+          <circle cx="40" cy="190" r="90" fill="rgba(255,255,255,0.08)"/>
+          <text x="24" y="42" fill="#fbcfe8" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">WELLS FARGO MASTERCARD</text>
+          <text x="316" y="42" fill="#fce7f3" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" text-anchor="end">DOMESTIC</text>
+          <rect x="24" y="80" width="46" height="34" rx="6" fill="#fde68a" opacity="0.9"/>
+          <path d="M24 92 H70 M24 102 H70 M47 80 V114" stroke="#b45309" stroke-width="1.2"/>
+          <text x="24" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="30" font-weight="700">Pink</text>
+          <text x="24" y="186" fill="#fce7f3" font-family="-apple-system,sans-serif" font-size="11">Transit • Streaming • Fitness • Arts • Pets • Thrift • Leisure</text>
+        </svg>`,
+      verizon: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="vzGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#18181b"/>
+              <stop offset="55%" stop-color="#991b1b"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#vzGrad)"/>
+          <circle cx="290" cy="40" r="95" fill="rgba(255,255,255,0.06)"/>
+          <text x="24" y="42" fill="#fecaca" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">VERIZON VISA</text>
+          <text x="316" y="42" fill="#fee2e2" font-family="-apple-system,sans-serif" font-size="15" font-weight="700" text-anchor="end">Groceries</text>
+          <rect x="24" y="80" width="46" height="34" rx="6" fill="#e5e7eb" opacity="0.9"/>
+          <path d="M24 92 H70 M24 102 H70 M47 80 V114" stroke="#9ca3af" stroke-width="1.2"/>
+          <text x="24" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="28" font-weight="700">Verizon</text>
+          <text x="24" y="186" fill="#fecaca" font-family="-apple-system,sans-serif" font-size="12">Groceries Default</text>
+        </svg>`,
+      costco: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ctGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#334155"/>
+              <stop offset="55%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#ctGrad)"/>
+          <circle cx="290" cy="40" r="95" fill="rgba(255,255,255,0.08)"/>
+          <text x="24" y="42" fill="#e2e8f0" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">COSTCO ANYWHERE</text>
+          <text x="316" y="42" fill="#f8fafc" font-family="-apple-system,sans-serif" font-size="15" font-weight="700" text-anchor="end">VISA</text>
+          <rect x="24" y="80" width="46" height="34" rx="6" fill="#e5e7eb" opacity="0.9"/>
+          <path d="M24 92 H70 M24 102 H70 M47 80 V114" stroke="#9ca3af" stroke-width="1.2"/>
+          <text x="24" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="28" font-weight="700">Costco</text>
+          <text x="24" y="186" fill="#cbd5e1" font-family="-apple-system,sans-serif" font-size="12">Gas • Car Rentals</text>
+        </svg>`,
+      amazon: `
+        <svg viewBox="0 0 340 214" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="azGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="55%" stop-color="#1e3a5f"/>
+              <stop offset="100%" stop-color="#0c4a6e"/>
+            </linearGradient>
+          </defs>
+          <rect width="340" height="214" rx="16" fill="url(#azGrad)"/>
+          <circle cx="290" cy="180" r="95" fill="rgba(255,255,255,0.06)"/>
+          <text x="24" y="42" fill="#fdba74" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">PRIME VISA</text>
+          <text x="316" y="42" fill="#ffedd5" font-family="-apple-system,sans-serif" font-size="15" font-weight="700" text-anchor="end">5%</text>
+          <rect x="24" y="80" width="46" height="34" rx="6" fill="#e5e7eb" opacity="0.9"/>
+          <path d="M24 92 H70 M24 102 H70 M47 80 V114" stroke="#9ca3af" stroke-width="1.2"/>
+          <text x="24" y="162" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="27" font-weight="700">Amazon Prime</text>
+          <text x="24" y="186" fill="#fed7aa" font-family="-apple-system,sans-serif" font-size="12">Whole Foods Market</text>
+        </svg>`
+    };
+
+    // Category-specific exception lists
+    const COFFEE_EXCEPTIONS = ["Radial Coffee"];
+    const BAKERY_EXCEPTIONS = ["Baked & Wired"];
+    const PRALINE_EXCEPTIONS = ["Buying Pastries Downstairs"];
+    const RESTAURANT_EXCEPTIONS = ["Monte's Pizza", "C Salt", "Resy restaurants"];
+    const GROCERY_EXCEPTIONS = ["Organic Butcher", "Whole Foods"];
+    const FLIGHT_EXCEPTIONS = ["Buying Seats on American"];
+    const HOTEL_EXCEPTIONS = ["Amex Hotels"];
+    const TRAVEL_EXCEPTIONS = ["Flights", "Hotels", "Amex Hotels", "Travel insurance", "Car rental"];
+    const ENTERTAINMENT_EXCEPTIONS = ["StubHub"];
+    const FOOD_DELIVERY_EXCEPTIONS = ["Uber Eats"];
+
+    // Sapphire keywords
+    const FLIGHT_KEYWORDS = [
+      "flight", "flights", "airfare", "airline", "airlines", "plane ticket",
+      "united", "southwest", "delta", "american airlines", "jetblue", "alaska air", "alaska airlines",
+      "spirit", "frontier", "hawaiian airlines", "british airways", "air france", "virgin atlantic",
+      "lufthansa", "klm", "air canada", "latam", "iberia", "swiss air", "qatar", "emirates", "aer lingus"
+    ];
+
+    const FOOD_DELIVERY_KEYWORDS = [
+      "food delivery", "uber eats", "ubereats", "doordash", "door dash", "toast",
+      "grubhub", "seamless", "postmates", "caviar", "deliveroo", "takeout", "delivery"
+    ];
+
+    const TRAVEL_KEYWORDS = ["travel", "viator", "expedia"];
+    const CAR_RENTAL_KEYWORDS = ["car rental", "rental car", "rent a car", "hertz", "avis", "enterprise", "budget", "national", "alamo", "sixt"];
+    const GAS_KEYWORDS = ["gas", "gasoline", "fuel", "gas station", "shell", "exxon", "mobil", "chevron", "bp", "sunoco", "citgo"];
+
+    const COFFEE_KEYWORDS = ["coffee", "cafe", "café", "espresso", "latte", "starbucks", "blue bottle", "compass", "peet's", "pete's"];
+    const BAKERY_KEYWORDS = ["bakery", "bakeries", "bread", "pastry", "pastries", "croissant", "boulangerie christophe", "standard", "bread & friends", "bread and friends"];
+    const RESTAURANT_KEYWORDS = ["restaurant", "restaurants", "dining", "dinner", "lunch", "breakfast", "brunch", "pizza", "food"];
+    const GROCERY_KEYWORDS = ["grocery", "groceries", "supermarket", "butcher", "meat"];
+
+    // Pink Card (Wells Fargo Mastercard - Domestic Only) keyword groups
+    const PINK_FITNESS_KEYWORDS = [
+      "fitness", "gym", "gyms", "gym membership", "fitness studio", "boutique studio",
+      "classpass", "pilates", "yoga", "workout", "cycling", "peloton", "soulcycle",
+      "crossfit", "equinox", "orangetheory", "exercise", "barre"
+    ];
+    const PINK_BEAUTY_KEYWORDS = [
+      "beauty", "grooming", "hair salon", "salon", "barbershop", "barber", "haircut",
+      "nail salon", "nails", "manicure", "pedicure", "beauty shop", "skincare", "makeup",
+      "cosmetics", "sephora", "ulta"
+    ];
+    const PINK_GARDEN_FLORAL_KEYWORDS = [
+      "gardening", "floral", "florist", "florists", "flower", "flowers", "bouquet",
+      "nursery", "nurseries", "lawn", "garden supply", "garden center", "plants", "landscaping"
+    ];
+    const PINK_SPA_WELLNESS_KEYWORDS = [
+      "spa", "spas", "wellness", "health spa", "beauty spa", "massage", "massage parlor",
+      "bodywork", "facial", "sauna"
+    ];
+    const PINK_ARTS_CRAFTS_KEYWORDS = [
+      "arts", "art supply", "artist supply", "craft", "crafts", "craft shop",
+      "camera", "photographic", "photo developing", "photofinishing", "photo lab",
+      "hobby", "toy", "game shop", "games", "sewing", "needlework", "fabric",
+      "piece goods", "yarn", "knitting", "quilting", "michaels", "joann"
+    ];
+    const PINK_ENTERTAINMENT_KEYWORDS = [
+      "entertainment", "live event", "live events", "movie theater", "movie theaters",
+      "movie", "movies", "cinema", "ticket agency", "ticket agencies", "ticketmaster",
+      "theater", "theatre", "bookstore", "book store", "book stores", "books",
+      "orchestra", "orchestras", "band", "bands", "concert", "concerts", "symphony", "opera", "broadway", "show"
+    ];
+    const PINK_STREAMING_KEYWORDS = [
+      "streaming", "streaming media", "netflix", "hulu", "spotify", "disney+", "disney plus",
+      "max", "hbo", "paramount", "peacock", "prime video", "audible", "kindle"
+    ];
+    const PINK_MUSIC_KEYWORDS = [
+      "music store", "music stores", "musical instrument", "musical instruments", "piano", "pianos",
+      "sheet music", "guitar", "record store", "record stores", "vinyl"
+    ];
+    const PINK_SPORTS_REC_KEYWORDS = [
+      "commercial sports", "professional sports", "sports club", "athletic field", "sports promoter",
+      "sporting event", "sporting events", "sports", "game", "stadium", "ballgame",
+      "bicycle shop", "bike shop", "bicycle", "boat rental", "boat rentals", "marina", "marinas",
+      "marine service", "marine supplies", "motor home", "rv rental", "recreational vehicle",
+      "sports apparel", "riding apparel", "sporting goods", "rei", "dick's sporting"
+    ];
+    const PINK_PET_KEYWORDS = [
+      "pet care", "pet supplies", "pet store", "pet shop", "pet", "pets",
+      "petco", "petsmart", "chewy", "vet", "veterinarian", "dog", "cat", "pet grooming"
+    ];
+    const PINK_THRIFT_KEYWORDS = [
+      "thrift", "vintage", "antique", "antiques", "used merchandise", "secondhand",
+      "second hand", "consignment", "goodwill"
+    ];
+    const PINK_TRANSIT_KEYWORDS = [
+      "public transportation", "commuter", "bus line", "bus lines", "bus",
+      "passenger rail", "rail", "train", "subway", "metro", "wmata", "amtrak", "acela",
+      "ferry", "ferries", "transit"
+    ];
+    const PINK_RECREATION_KEYWORDS = [
+      "recreation", "leisure", "aquarium", "aquariums", "seaquarium", "dolphinarium",
+      "zoo", "zoos", "amusement park", "amusement parks", "theme park",
+      "billiard", "pool hall", "bowling", "bowling alley",
+      "circus", "carnival", "fortune teller", "dance hall", "dance studio", "dance school",
+      "golf", "public golf course", "sporting camp", "recreational camp", "summer camp",
+      "tourist attraction", "tourist attractions", "exhibit", "exhibits",
+      "trailer park", "campground", "campgrounds", "camping"
+    ];
+
+    function triggerCardRain() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const container = document.getElementById("cardRain");
+      clearTimeout(rainTimer);
+      clearTimeout(fadeTimer);
+      container.classList.remove("fade-out");
+      container.innerHTML = "";
+
+      const palette = [
+        { cls: "platinum", label: "Amex Platinum" },
+        { cls: "sapphire", label: "Sapphire" },
+        { cls: "green", label: "Green Visa" },
+        { cls: "amex-green", label: "Amex Green" },
+        { cls: "pink", label: "Pink" },
+        { cls: "verizon", label: "Verizon" },
+        { cls: "costco", label: "Costco" },
+        { cls: "amazon", label: "Amazon Prime" }
+      ];
+
+      for (let i = 0; i < 25; i++) {
+        const card = palette[i % palette.length];
+        const el = document.createElement("div");
+        el.className = `falling-card ${card.cls}`;
+        el.textContent = card.label;
+
+        el.style.left = `${Math.random() * 92}%`;
+        el.style.setProperty("--dur", (1.15 + Math.random() * 0.65).toFixed(2) + "s");
+        el.style.setProperty("--delay", (Math.random() * 0.45).toFixed(2) + "s");
+        el.style.setProperty("--rot-start", Math.round(-28 + Math.random() * 56) + "deg");
+        el.style.setProperty("--rot-end", Math.round(-35 + Math.random() * 70) + "deg");
+        el.style.setProperty("--drift", Math.round(-45 + Math.random() * 90) + "px");
+        container.appendChild(el);
+      }
+
+      fadeTimer = setTimeout(() => container.classList.add("fade-out"), 1500);
+      rainTimer = setTimeout(() => {
+        container.innerHTML = "";
+        container.classList.remove("fade-out");
+      }, 1980);
+    }
+
+    function setRegion(region) {
+      currentRegion = region;
+      document.getElementById("usBtn").classList.toggle("active", region === "US");
+      document.getElementById("abroadBtn").classList.toggle("active", region === "ABROAD");
+      render(lastSearchedQuery);
+    }
+
+    function runSearchAndClear(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return;
+      lastSearchedQuery = cleaned;
+      render(lastSearchedQuery);
+      document.getElementById("searchInput").value = "";
+      clearTimeout(clearInputTimer);
+    }
+
+    function selectException(label) {
+      runSearchAndClear(label);
+    }
+
+    function matchesAny(q, list) {
+      return list.some(item => q.includes(item.toLowerCase()));
+    }
+
+    function pinkDomesticOrAbroad(region, categoryLabel, reasonUs, exceptions = []) {
+      if (region === "ABROAD") {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Abroad Fallback",
+          badgeClass: "warning",
+          title: "Use Amex Platinum",
+          reason: `The Pink Card (Wells Fargo Mastercard) is domestic only. For ${categoryLabel} abroad, use Amex Platinum (defaulting to Platinum while working toward the 6-month points bonus).`,
+          exceptions
+        };
+      }
+      return {
+        cardKey: "pink",
+        badge: "Pink (Domestic Only)",
+        badgeClass: "pink",
+        title: "Use Pink (Wells Fargo Mastercard)",
+        reason: reasonUs,
+        exceptions
+      };
+    }
+
+    function getRecommendation(rawQuery, region) {
+      const q = (rawQuery || "").toLowerCase().trim();
+
+      if (!q) {
+        return {
+          cardKey: null,
+          badge: "Ready",
+          badgeClass: "",
+          title: "Type a merchant or category",
+          reason: region === "ABROAD"
+            ? "Abroad mode active: start typing to check which card to use."
+            : "US mode active: start typing to check which card to use.",
+          exceptions: []
+        };
+      }
+
+      // 1. Specific Amex Platinum & Amex Green credit exceptions
+      if (q.includes("uber eats") || q.includes("ubereats")) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Food Delivery Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Food delivery exception: Uber Eats goes on Amex Platinum (not Sapphire).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("resy")) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Restaurant Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Restaurant exception: Resy restaurants go on Amex Platinum ($100 quarterly credit).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("amex hotel") || q.includes("amex hotels")) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Hotel Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Hotel exception: Amex Hotels go on Amex Platinum ($300 semiannual credit).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("buying seats on american") || (q.includes("american") && q.includes("seat"))) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Flight Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Flight exception: Buying Seats on American goes on Amex Platinum ($200 annual credit).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("lululemon")) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Amex Platinum Credit",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Lululemon goes on Amex Platinum ($75 quarterly credit).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("new york times") || q.includes("ny times") || q === "nyt") {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Amex Platinum Credit",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "New York Times goes on Amex Platinum ($25 monthly credit).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("burberry")) {
+        return {
+          cardKey: "amexGreen",
+          badge: "Amex Green Credit",
+          badgeClass: "green",
+          title: "Use Amex Green",
+          reason: "Burberry US goes on Amex Green ($120 credit available until 03/31/2027).",
+          exceptions: []
+        };
+      }
+
+      // 2. Existing specific merchant & category overrides
+      if (q.includes("stubhub")) {
+        return {
+          cardKey: "sapphire",
+          badge: "Entertainment Exception",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Entertainment exception: StubHub goes on Sapphire (not Pink).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("whole foods")) {
+        return {
+          cardKey: "amazon",
+          badge: "Grocery Exception",
+          badgeClass: "amazon",
+          title: "Use Amazon Prime card",
+          reason: "Grocery exception: Whole Foods goes on the Amazon Prime card, not Verizon.",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("lyft")) {
+        return {
+          cardKey: "sapphire",
+          badge: "Sapphire",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Lyft rides go on the Sapphire card.",
+          exceptions: []
+        };
+      }
+
+      if (matchesAny(q, CAR_RENTAL_KEYWORDS)) {
+        return {
+          cardKey: "costco",
+          badge: "Travel Exception",
+          badgeClass: "costco",
+          title: "Use Costco card",
+          reason: "Travel exception: car rentals go on the Costco card.",
+          exceptions: []
+        };
+      }
+
+      if (matchesAny(q, GAS_KEYWORDS)) {
+        return {
+          cardKey: "costco",
+          badge: "Costco",
+          badgeClass: "costco",
+          title: "Use Costco card",
+          reason: "Gas purchases go on the Costco card.",
+          exceptions: []
+        };
+      }
+
+      if (matchesAny(q, COFFEE_EXCEPTIONS)) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Coffee Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Coffee exception: Radial Coffee goes on Amex Platinum (defaulting to Platinum instead of Green Visa 2% for the 6-month bonus).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("baked & wired") || q.includes("baked and wired")) {
+        return {
+          cardKey: "sapphire",
+          badge: "Bakery Exception",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Bakery exception: Baked & Wired goes on Sapphire.",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("buying pastries downstairs") || (q.includes("praline") && q.includes("downstairs"))) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Praline Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Praline exception: Buying Pastries Downstairs goes on Amex Platinum (defaulting to Platinum instead of Green Visa 2% for the 6-month bonus).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("praline")) {
+        return {
+          cardKey: "sapphire",
+          badge: "Restaurant Default",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Praline defaults to Sapphire as a restaurant—use Amex Platinum for the exception below.",
+          exceptions: PRALINE_EXCEPTIONS
+        };
+      }
+
+      if (matchesAny(q, RESTAURANT_EXCEPTIONS.filter(e => e !== "Resy restaurants"))) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Restaurant Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Restaurant exception: this spot goes on Amex Platinum (defaulting to Platinum instead of Green Visa 2% for the 6-month bonus).",
+          exceptions: []
+        };
+      }
+
+      if (q.includes("organic butcher")) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Grocery Exception",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Grocery exception: Organic Butcher goes on Amex Platinum (defaulting to Platinum instead of Green Visa 2% for the 6-month bonus).",
+          exceptions: []
+        };
+      }
+
+      // 3. Apple TV / Apple Music (Sapphire free benefit) before general streaming
+      if (q.includes("apple tv") || q.includes("apple music")) {
+        return {
+          cardKey: "sapphire",
+          badge: "Free Benefit",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Apple TV and Apple Music are FREE with Sapphire.",
+          exceptions: []
+        };
+      }
+
+      // 4. Travel insurance warning
+      if (q.includes("travel insurance") || q.includes("trip insurance") || q.includes("insurance")) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Not Amex Green",
+          badgeClass: "warning",
+          title: "Do NOT use Amex Green",
+          reason: "Travel insurance is excluded from Amex Green. Use Amex Platinum instead (defaulting to Platinum for the 6-month bonus).",
+          exceptions: []
+        };
+      }
+
+      // 5. Flights (airlines) & Hotels (Sapphire — Chase Travel Portal only, with Platinum exceptions)
+      if (matchesAny(q, FLIGHT_KEYWORDS)) {
+        return {
+          cardKey: "sapphire",
+          badge: "Travel Exception",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Book through Chase Travel Portal only—unless it matches the exception below.",
+          exceptions: FLIGHT_EXCEPTIONS
+        };
+      }
+
+      if (q.includes("hotel") || q.includes("hotels") || q.includes("resort")) {
+        return {
+          cardKey: "sapphire",
+          badge: "Travel Exception",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Book through Chase Travel Portal only—unless it matches the exception below.",
+          exceptions: HOTEL_EXCEPTIONS
+        };
+      }
+
+      // 6. Travel default (Amex Green 3%)
+      if (matchesAny(q, TRAVEL_KEYWORDS)) {
+        return {
+          cardKey: "amexGreen",
+          badge: "Amex Green (3%)",
+          badgeClass: "green",
+          title: "Use Amex Green (3%)",
+          reason: "Travel default (including Viator and Expedia): use Amex Green (3%), unless it's one of the exceptions below.",
+          exceptions: TRAVEL_EXCEPTIONS
+        };
+      }
+
+      // 7. Food delivery (Sapphire default, with Uber Eats exception)
+      if (matchesAny(q, FOOD_DELIVERY_KEYWORDS)) {
+        return {
+          cardKey: "sapphire",
+          badge: "Sapphire",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: "Food delivery services (DoorDash, Toast, etc.) earn 3 pts on Sapphire, unless it's the exception below.",
+          exceptions: FOOD_DELIVERY_EXCEPTIONS
+        };
+      }
+
+      // 8. Taxi / parking / tolls (Amex Green 3%)
+      if (q.includes("taxi") || q.includes("cab") || q.includes("parking") || q.includes("toll")) {
+        return {
+          cardKey: "amexGreen",
+          badge: "Amex Green (3%)",
+          badgeClass: "green",
+          title: "Use Amex Green (3%)",
+          reason: "Taxis, parking, and tolls earn 3% on Amex Green (not Pink).",
+          exceptions: []
+        };
+      }
+
+      // 9. Category defaults with ONLY their matching exceptions
+      if (matchesAny(q, COFFEE_KEYWORDS)) {
+        return {
+          cardKey: "sapphire",
+          badge: "Sapphire",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: `Coffee default (${region === "ABROAD" ? "Abroad" : "US"}): Sapphire, unless it matches an exception below.`,
+          exceptions: COFFEE_EXCEPTIONS
+        };
+      }
+
+      if (matchesAny(q, BAKERY_KEYWORDS)) {
+        return {
+          cardKey: "amexPlatinum",
+          badge: "Amex Platinum (Default)",
+          badgeClass: "platinum",
+          title: "Use Amex Platinum",
+          reason: "Bakeries default to Amex Platinum (working toward the 6-month bonus), unless it's the exception below.",
+          exceptions: BAKERY_EXCEPTIONS
+        };
+      }
+
+      if (matchesAny(q, RESTAURANT_KEYWORDS)) {
+        return {
+          cardKey: "sapphire",
+          badge: "Sapphire",
+          badgeClass: "",
+          title: "Use Sapphire",
+          reason: `Restaurant & dining default (${region === "ABROAD" ? "Abroad" : "US"}): Sapphire, unless it matches an exception below.`,
+          exceptions: RESTAURANT_EXCEPTIONS
+        };
+      }
+
+      if (matchesAny(q, GROCERY_KEYWORDS)) {
+        return {
+          cardKey: "verizon",
+          badge: "Verizon",
+          badgeClass: "verizon",
+          title: "Use Verizon",
+          reason: "Groceries default: use the Verizon card, unless it matches an exception below.",
+          exceptions: GROCERY_EXCEPTIONS
+        };
+      }
+
+      // 10. Pink Card (Wells Fargo Mastercard - Domestic Only) categories
+      if (matchesAny(q, PINK_FITNESS_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "fitness & gyms", "Fitness & gyms (ClassPass, boutique studios, memberships) go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_BEAUTY_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "beauty & grooming", "Beauty & grooming (hair/nail salons, barbershops, beauty shops) go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_GARDEN_FLORAL_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "gardening & floral", "Gardening & floral (florists, nurseries, lawn & garden supply) go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_SPA_WELLNESS_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "spas & wellness", "Spas & wellness (health/beauty spas and massage parlors) go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_ARTS_CRAFTS_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "arts & crafts", "Arts, crafts, camera/photo, hobby/toy/game shops, sewing, needlework & fabric go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_STREAMING_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "streaming media", "Streaming media (TV, books, movies, music — except Apple TV/Music) goes on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_ENTERTAINMENT_KEYWORDS)) {
+        return pinkDomesticOrAbroad(
+          region,
+          "entertainment & live events",
+          "Movie theaters, ticket agencies, theater, bookstores, orchestras & bands go on Pink (domestic only), unless it's the exception below.",
+          ENTERTAINMENT_EXCEPTIONS
+        );
+      }
+
+      if (matchesAny(q, PINK_MUSIC_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "music stores", "Music stores (instruments, pianos, sheet music) and record stores go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_SPORTS_REC_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "sports & recreational equipment", "Sports, REI, bike shops, boat/RV rentals, marinas & sporting goods go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_PET_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "pet care & supplies", "Pet care and supplies go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_THRIFT_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "thrift & vintage stores", "Thrift, vintage, antique, used merchandise & secondhand stores go on Pink (domestic only).");
+      }
+
+      if (matchesAny(q, PINK_TRANSIT_KEYWORDS)) {
+        if (region === "ABROAD") {
+          return {
+            cardKey: "amexGreen",
+            badge: "Amex Green (3%)",
+            badgeClass: "green",
+            title: "Use Amex Green (3%)",
+            reason: "Public transportation abroad (rail, bus, ferry, metro) earns 3% on Amex Green.",
+            exceptions: []
+          };
+        }
+        return {
+          cardKey: "pink",
+          badge: "Pink (Domestic Only)",
+          badgeClass: "pink",
+          title: "Use Pink (Wells Fargo Mastercard)",
+          reason: "Domestic public transportation (commuter rail, bus, subway, Metro, ferries) goes on Pink.",
+          exceptions: []
+        };
+      }
+
+      if (matchesAny(q, PINK_RECREATION_KEYWORDS)) {
+        return pinkDomesticOrAbroad(region, "recreation & leisure activities", "Aquariums, zoos, amusement parks, bowling, dance studios, golf, camps, attractions & campgrounds go on Pink (domestic only).");
+      }
+
+      // 11. Catch-all fallback (Amex Platinum while earning 6-month points bonus)
+      return {
+        cardKey: "amexPlatinum",
+        badge: "Amex Platinum (Default)",
+        badgeClass: "platinum",
+        title: "Use Amex Platinum",
+        reason: "Default catch-all while working toward the 6-month Amex Platinum points bonus.",
+        exceptions: []
+      };
+    }
+
+    function updateExceptionsRow(exceptions) {
+      const row = document.getElementById("exceptionsRow");
+      if (!exceptions || exceptions.length === 0) {
+        row.style.display = "none";
+        row.innerHTML = "";
+        return;
+      }
+
+      row.style.display = "flex";
+      row.innerHTML = `
+        <span class="exceptions-label">Exceptions:</span>
+        ${exceptions.map(name => {
+          const safeJs = name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          return `<button type="button" class="exception-pill" onclick="selectException('${safeJs}')">${name}</button>`;
+        }).join("")}
+      `;
+    }
+
+    function render(query) {
+      const rec = getRecommendation(query, currentRegion);
+
+      const graphicEl = document.getElementById("cardGraphic");
+      if (rec.cardKey && CARD_SVGS[rec.cardKey]) {
+        graphicEl.style.display = "block";
+        graphicEl.innerHTML = CARD_SVGS[rec.cardKey];
+      } else {
+        graphicEl.style.display = "none";
+        graphicEl.innerHTML = "";
+      }
+
+      const badge = document.getElementById("cardBadge");
+      badge.textContent = rec.badge;
+      badge.className = `card-badge ${rec.badgeClass}`.trim();
+
+      document.getElementById("resultTitle").textContent = rec.title;
+      document.getElementById("resultReason").textContent = rec.reason;
+
+      updateExceptionsRow(rec.exceptions);
+    }
+
+    const searchInput = document.getElementById("searchInput");
+
+    // Live search + auto-clear input after a brief pause so you can still type full words
+    searchInput.addEventListener("input", () => {
+      const val = searchInput.value;
+      clearTimeout(clearInputTimer);
+      if (!val.trim()) return;
+
+      lastSearchedQuery = val.trim();
+      render(lastSearchedQuery);
+
+      clearInputTimer = setTimeout(() => {
+        searchInput.value = "";
+      }, 1500);
+    });
+
+    // Pressing Enter clears immediately and shows the result
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runSearchAndClear(searchInput.value);
+      }
+    });
+
+    render("");
+    triggerCardRain();
+  </script>
+</body>
+</html>
